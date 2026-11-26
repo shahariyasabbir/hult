@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#181a16" />
+    <meta name="description" content="Bring your people, your boldest ideas, and a better kind of ambition. Join the Hult Prize at BAIUST campus program." />
+    <title>Hult Prize at BAIUST — Big ideas. Real impact.</title>
+    <link rel="icon" type="image/jpeg" href="/hult-prize-baiust-logo.jpeg" />
+  </head>
+  <body>
+    <form name="registration" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="hidden" name="form-name" value="registration" />
+      <input type="text" name="fullName" />
+      <input type="email" name="email" />
+      <input type="tel" name="phone" />
+      <input type="text" name="university" />
+      <input type="text" name="teamName" />
+      <select name="teamSize">
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+      </select>
+      <textarea name="idea"></textarea>
+      <p hidden>
+        <label>Don’t fill this out if you’re human: <input name="bot-field" /></label>
+      </p>
+    </form>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
