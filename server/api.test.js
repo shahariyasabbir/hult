@@ -86,6 +86,10 @@ const validRegistration = {
   university: 'BAIUST',
   teamName: 'Bright Futures',
   teamSize: '3',
+  teamMembers: [
+    { fullName: 'Rafi Hasan', email: 'rafi@example.com', phone: '+880 1700 000001' },
+    { fullName: 'Nadia Akter', email: 'nadia@example.com', phone: '+880 1700 000002' },
+  ],
   idea: 'Make clean energy more accessible in rural communities.',
 }
 
@@ -97,7 +101,7 @@ function submit(url, registration = validRegistration) {
   })
 }
 
-test('saves valid registrations and exposes only the total count', async (t) => {
+test('saves team member contacts to SQLite and spreadsheet exports', async (t) => {
   const { url, databasePath, jsonPath } = await startTestApi(t)
   const response = await submit(url)
   const result = await response.json()
@@ -110,12 +114,30 @@ test('saves valid registrations and exposes only the total count', async (t) => 
       { ...database.prepare('SELECT email, team_name AS teamName FROM registrations').get() },
       { email: 'samira@example.com', teamName: 'Bright Futures' },
     )
+    assert.deepEqual(
+      database.prepare(`
+        SELECT member_number AS memberNumber, full_name AS fullName, email, phone
+        FROM registration_team_members
+        ORDER BY member_number
+      `).all().map((member) => ({ ...member })),
+      [
+        { memberNumber: 2, fullName: 'Rafi Hasan', email: 'rafi@example.com', phone: '+880 1700 000001' },
+        { memberNumber: 3, fullName: 'Nadia Akter', email: 'nadia@example.com', phone: '+880 1700 000002' },
+      ],
+    )
   } finally {
     database.close()
   }
   const jsonRegistrations = JSON.parse(await readFile(jsonPath, 'utf8'))
   assert.equal(jsonRegistrations.length, 1)
   assert.equal(jsonRegistrations[0].email, 'samira@example.com')
+  assert.deepEqual(jsonRegistrations[0].teamMembers.map((member) => member.email), [
+    'rafi@example.com',
+    'nadia@example.com',
+  ])
+  const csv = await readFile(path.join(path.dirname(jsonPath), 'registrations.csv'), 'utf8')
+  assert.match(csv, /"teamMember2Name","teamMember2Email","teamMember2Phone"/)
+  assert.match(csv, /"Rafi Hasan","rafi@example\.com","'\+880 1700 000001"/)
 
   const countResponse = await fetch(`${url}/api/registrations/count`)
   assert.deepEqual(await countResponse.json(), { count: 1 })
@@ -138,6 +160,18 @@ test('rejects invalid registration data without writing it', async (t) => {
 
   assert.equal(response.status, 400)
   assert.match((await response.json()).error, /Team size/)
+  assert.equal((await fetch(`${url}/api/registrations/count`).then((result) => result.json())).count, 0)
+})
+
+test('rejects registrations missing a required team member contact', async (t) => {
+  const { url } = await startTestApi(t)
+  const response = await submit(url, {
+    ...validRegistration,
+    teamMembers: validRegistration.teamMembers.slice(0, 1),
+  })
+
+  assert.equal(response.status, 400)
+  assert.match((await response.json()).error, /every other team member/)
   assert.equal((await fetch(`${url}/api/registrations/count`).then((result) => result.json())).count, 0)
 })
 

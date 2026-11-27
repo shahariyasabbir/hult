@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Use Node.js 22.12 or newer, then open the Vite URL shown in the terminal. The Vite development server also hosts the registration API. SQLite is the primary store at `data/registrations.sqlite`; `data/registrations.json` is refreshed as a readable copy after registrations are saved.
+Use Node.js 22.12 or newer, then open the Vite URL shown in the terminal. The Vite development server also hosts the registration API. SQLite is the primary store at `data/registrations.sqlite`; `data/registrations.json` is refreshed as a readable copy, and `data/registrations.csv` as a spreadsheet-ready export, after registrations are saved. The team lead and each other team member's name, email, and phone number are stored.
 
 To run the API by itself:
 
@@ -24,11 +24,11 @@ The standalone API listens on `http://127.0.0.1:3001` by default. Configure `POR
 - `POST /api/registrations` validates and saves a team registration. Duplicate email addresses return `409`.
 - `GET /api/registrations/count` returns the number of saved registrations without exposing registration details.
 
-The API limits request bodies, validates fields on the server, rejects duplicate email addresses, and stores the submitted team lead contact details, team information, idea, and submission time. The count endpoint does not expose registration details. Keep both generated data files private and backed up appropriately.
+The API limits request bodies, validates fields on the server, rejects duplicate team-lead email addresses, and stores the submitted team contacts, team information, idea, and submission time. The count endpoint does not expose registration details. Keep the generated database and export files private and backed up appropriately.
 
 ## Deploy on Netlify
 
-The production frontend submits registrations through Netlify Forms. The local development server continues to use the local API and SQLite database.
+The production frontend submits registrations through Netlify Forms. The local development server uses the local API and SQLite database; local database and CSV exports are not synchronized to Netlify automatically.
 
 1. Connect the repository to Netlify and deploy with the included `netlify.toml` settings.
 2. In the Netlify site dashboard, enable form detection under **Forms** and deploy again so Netlify can detect the registration form.

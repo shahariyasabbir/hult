@@ -65,6 +65,7 @@ const initialForm = {
   university: 'BAIUST',
   teamName: '',
   teamSize: '2',
+  teamMembers: [{ fullName: '', email: '', phone: '' }],
   idea: '',
 }
 
@@ -76,7 +77,28 @@ function App() {
 
   const updateForm = (event) => {
     const { name, value } = event.target
-    setForm((current) => ({ ...current, [name]: value }))
+    setForm((current) => {
+      if (name !== 'teamSize') return { ...current, [name]: value }
+
+      const additionalMembers = Number(value) - 1
+      return {
+        ...current,
+        teamSize: value,
+        teamMembers: Array.from(
+          { length: additionalMembers },
+          (_, index) => current.teamMembers[index] || { fullName: '', email: '', phone: '' },
+        ),
+      }
+    })
+  }
+
+  const updateTeamMember = (index, field, value) => {
+    setForm((current) => ({
+      ...current,
+      teamMembers: current.teamMembers.map((member, memberIndex) =>
+        memberIndex === index ? { ...member, [field]: value } : member,
+      ),
+    }))
   }
 
   const submitRegistration = async (event) => {
@@ -159,11 +181,11 @@ function App() {
         </button>
 
         <nav className={menuOpen ? 'main-nav is-open' : 'main-nav'} aria-label="Main navigation">
-          <a href="#movement" onClick={closeMenu}>The movement</a>
+          <a href="#movement" onClick={closeMenu}>About Us</a>
           <a href="#journey" onClick={closeMenu}>Your journey</a>
           <a href="#faq" onClick={closeMenu}>FAQs</a>
           <a className="nav-cta" href="#register" onClick={closeMenu}>
-            Join the movement <ArrowUpRight />
+            Registration <ArrowUpRight />
           </a>
         </nav>
         <div className="institution-logos">
@@ -380,6 +402,52 @@ function App() {
                 </select>
               </label>
             </div>
+            <fieldset className="team-members-section">
+              <legend>Other team members</legend>
+              <p>Enter contact details for the other {form.teamMembers.length} team member{form.teamMembers.length === 1 ? '' : 's'}.</p>
+              {form.teamMembers.map((member, index) => (
+                <div className="team-member-fields" key={index}>
+                  <h3>Team member {index + 2}</h3>
+                  <div className="form-row">
+                    <label>
+                      Full name <span>*</span>
+                      <input
+                        name={`teamMembers[${index}].fullName`}
+                        autoComplete="name"
+                        value={member.fullName}
+                        onChange={(event) => updateTeamMember(index, 'fullName', event.target.value)}
+                        required
+                        maxLength={100}
+                      />
+                    </label>
+                    <label>
+                      Email address <span>*</span>
+                      <input
+                        name={`teamMembers[${index}].email`}
+                        type="email"
+                        autoComplete="email"
+                        value={member.email}
+                        onChange={(event) => updateTeamMember(index, 'email', event.target.value)}
+                        required
+                        maxLength={254}
+                      />
+                    </label>
+                  </div>
+                  <label>
+                    Phone number <span>*</span>
+                    <input
+                      name={`teamMembers[${index}].phone`}
+                      type="tel"
+                      autoComplete="tel"
+                      value={member.phone}
+                      onChange={(event) => updateTeamMember(index, 'phone', event.target.value)}
+                      required
+                      maxLength={30}
+                    />
+                  </label>
+                </div>
+              ))}
+            </fieldset>
             <label className="idea-label">
               What problem do you want to solve? <span>*</span>
               <textarea name="idea" value={form.idea} onChange={updateForm} placeholder="No big pitch needed. Just tell us what matters to you." rows="3" required maxLength={1000} />

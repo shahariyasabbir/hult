@@ -13,6 +13,7 @@ dist-ssr
 *.local
 data/registrations.sqlite*
 data/registrations.json
+data/registrations.csv
 
 # Editor directories and files
 .vscode/*
