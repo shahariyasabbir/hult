@@ -412,7 +412,7 @@ function App() {
                     <label>
                       Full name <span>*</span>
                       <input
-                        name={`teamMembers[${index}].fullName`}
+                        name={`teamMember${index + 2}Name`}
                         autoComplete="name"
                         value={member.fullName}
                         onChange={(event) => updateTeamMember(index, 'fullName', event.target.value)}
@@ -423,7 +423,7 @@ function App() {
                     <label>
                       Email address <span>*</span>
                       <input
-                        name={`teamMembers[${index}].email`}
+                        name={`teamMember${index + 2}Email`}
                         type="email"
                         autoComplete="email"
                         value={member.email}
@@ -436,7 +436,7 @@ function App() {
                   <label>
                     Phone number <span>*</span>
                     <input
-                      name={`teamMembers[${index}].phone`}
+                      name={`teamMember${index + 2}Phone`}
                       type="tel"
                       autoComplete="tel"
                       value={member.phone}
