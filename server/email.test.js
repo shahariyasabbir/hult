@@ -16,33 +16,47 @@ const registration = {
 test('sends a leader confirmation and personalized member confirmations', async () => {
   const requests = []
   const result = await sendRegistrationEmails(registration, {
-    apiKey: 'test-key',
-    from: 'Hult Prize <registration@example.com>',
+    clientId: 'test-client-id',
+    clientSecret: 'test-client-secret',
+    refreshToken: 'test-refresh-token',
+    senderEmail: 'hultprize.baiust@gmail.com',
     fetchImpl: async (url, options) => {
-      requests.push({ url, ...options, body: JSON.parse(options.body) })
+      if (url === 'https://oauth2.googleapis.com/token') {
+        requests.push({ url, ...options })
+        return { ok: true, json: async () => ({ access_token: 'test-access-token' }) }
+      }
+
+      const { raw } = JSON.parse(options.body)
+      const decodedMessage = Buffer.from(raw, 'base64url').toString('utf8')
+      requests.push({ url, ...options, decodedMessage })
       return { ok: true }
     },
   })
 
   assert.deepEqual(result, { sent: true })
-  assert.equal(requests.length, 3)
-  assert.deepEqual(requests.map(({ body }) => body.to), [
-    ['samira@example.com'],
-    ['rafi@example.com'],
-    ['nadia@example.com'],
+  assert.equal(requests.length, 4)
+  assert.equal(requests[0].url, 'https://oauth2.googleapis.com/token')
+  assert.deepEqual(requests.slice(1).map(({ decodedMessage }) =>
+    decodedMessage.match(/^To: (.+)$/m)[1],
+  ), [
+    'samira@example.com',
+    'rafi@example.com',
+    'nadia@example.com',
   ])
-  assert.match(requests[0].body.text, /Your registration has been confirmed\./)
-  assert.match(requests[1].body.text, /team name is "Bright Futures"/)
-  assert.match(requests[1].body.text, /Team leader is "Samira Rahman"/)
-  assert.match(requests[2].body.text, /team name is "Bright Futures"/)
-  assert.match(requests[2].body.text, /Team leader is "Samira Rahman"/)
+  assert.match(requests[1].decodedMessage, /Your registration has been confirmed\./)
+  assert.match(requests[2].decodedMessage, /team name is "Bright Futures"/)
+  assert.match(requests[2].decodedMessage, /Team leader is "Samira Rahman"/)
+  assert.match(requests[3].decodedMessage, /team name is "Bright Futures"/)
+  assert.match(requests[3].decodedMessage, /Team leader is "Samira Rahman"/)
 })
 
 test('reports when email delivery is not configured', async () => {
   let requestCount = 0
   const result = await sendRegistrationEmails(registration, {
-    apiKey: '',
-    from: '',
+    clientId: '',
+    clientSecret: '',
+    refreshToken: '',
+    senderEmail: '',
     fetchImpl: async () => {
       requestCount += 1
       return { ok: true }
@@ -53,15 +67,38 @@ test('reports when email delivery is not configured', async () => {
   assert.equal(requestCount, 0)
 })
 
-test('surfaces email provider failures', async () => {
+test('surfaces Google OAuth failures', async () => {
   await assert.rejects(
     sendRegistrationEmails(registration, {
-      apiKey: 'test-key',
-      from: 'Hult Prize <registration@example.com>',
+      clientId: 'test-client-id',
+      clientSecret: 'test-client-secret',
+      refreshToken: 'test-refresh-token',
+      senderEmail: 'hultprize.baiust@gmail.com',
       fetchImpl: async () => ({ ok: false, status: 422 }),
     }),
     /HTTP 422/,
   )
+})
+
+test('surfaces Gmail API send failures', async () => {
+  let requestCount = 0
+  await assert.rejects(
+    sendRegistrationEmails(registration, {
+      clientId: 'test-client-id',
+      clientSecret: 'test-client-secret',
+      refreshToken: 'test-refresh-token',
+      senderEmail: 'hultprize.baiust@gmail.com',
+      fetchImpl: async (url) => {
+        requestCount += 1
+        if (url === 'https://oauth2.googleapis.com/token') {
+          return { ok: true, json: async () => ({ access_token: 'test-access-token' }) }
+        }
+        return { ok: false, status: 403 }
+      },
+    }),
+    /Gmail rejected a confirmation message \(HTTP 403\)/,
+  )
+  assert.equal(requestCount, 2)
 })
 
 test('Netlify email handler rejects invalid registrations before sending', async () => {

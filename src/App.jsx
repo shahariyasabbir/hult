@@ -280,6 +280,23 @@ function App() {
           </div>
         </section>
 
+        <section className="video-section section-pad" id="video">
+          <div className="video-heading">
+            <p className="eyebrow"><span className="eyebrow-mark">✳</span> THE HULT PRIZE STORY</p>
+            <h2>Watch. Imagine.<br /><span>Make your move.</span></h2>
+          </div>
+          <div className="video-frame">
+            <iframe
+              src="https://www.youtube-nocookie.com/embed/1q5wyYNvYJs"
+              title="Hult Prize video"
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+            />
+          </div>
+        </section>
+
         <section className="ticker" aria-label="Our mission">
           <div className="ticker-track">
             {[0, 1].map((copy) => (

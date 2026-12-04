@@ -513,6 +513,51 @@
   padding-right: clamp(24px, 11vw, 168px);
 }
 
+.video-section {
+  padding-top: 110px;
+  padding-bottom: 110px;
+  background: var(--ink);
+}
+
+.video-heading {
+  margin-bottom: 38px;
+  color: var(--paper);
+}
+
+.video-heading .eyebrow-mark {
+  color: var(--orange);
+}
+
+.video-heading h2 {
+  margin: 22px 0 0;
+  color: var(--paper);
+  font-size: clamp(40px, 5vw, 67px);
+  font-weight: 800;
+  letter-spacing: -.065em;
+  line-height: .99;
+}
+
+.video-heading h2 span {
+  color: var(--orange);
+}
+
+.video-frame {
+  width: 100%;
+  max-width: 1060px;
+  aspect-ratio: 16 / 9;
+  margin: 0 auto;
+  overflow: hidden;
+  background: #000;
+  box-shadow: 18px 18px 0 rgba(255, 91, 50, .95);
+}
+
+.video-frame iframe {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border: 0;
+}
+
 .movement-section {
   padding-top: 128px;
   padding-bottom: 130px;

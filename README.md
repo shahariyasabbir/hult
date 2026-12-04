@@ -28,12 +28,24 @@ The API limits request bodies, validates fields on the server, rejects duplicate
 
 ## Registration confirmation emails
 
-After a successful registration, the team lead receives a confirmation email. Each additional team member receives a confirmation that includes the team name and team leader. Emails are sent through [Resend](https://resend.com/) and are sent only when both of these environment variables are configured:
+After a successful registration, the team lead receives a confirmation email. Each additional team member receives a confirmation that includes the team name and team leader. Emails are sent through the Gmail API and require all of these environment variables:
 
-- `RESEND_API_KEY`: a Resend API key.
-- `REGISTRATION_EMAIL_FROM`: a sender address verified with Resend, for example `Hult Prize at BAIUST <registration@your-verified-domain>`.
+- `GMAIL_CLIENT_ID`: OAuth client ID for your Google Cloud project.
+- `GMAIL_CLIENT_SECRET`: OAuth client secret.
+- `GMAIL_REFRESH_TOKEN`: refresh token authorized for the Gmail account that will send the emails.
+- `GMAIL_SENDER_EMAIL`: that Gmail account's email address.
 
-Set these variables for the local API process and in Netlify's site environment variables for production. The Netlify production form is still saved through Netlify Forms; if email delivery fails, the registration remains received and the confirmation message will ask the contestant to contact the organizers.
+To create the Gmail credentials:
+
+1. In Google Cloud Console, create a project and enable the Gmail API.
+2. Configure the OAuth consent screen for your Google account. For a personal Gmail account, choose **External** and add your account as a test user.
+3. Create a **Web application** OAuth client and add `https://developers.google.com/oauthplayground` as an authorized redirect URI.
+4. Open [Google OAuth Playground](https://developers.google.com/oauthplayground), open its settings, enable **Use your own OAuth credentials**, and enter the OAuth client ID and secret.
+5. In Step 1, use the scope `https://www.googleapis.com/auth/gmail.send`, authorize with the Gmail account that will send the emails, then exchange the code in Step 2. Copy the refresh token shown there.
+
+An OAuth app left in **Testing** may have refresh tokens that expire after seven days. For a stable production token, the app may need to be published; Google may require additional verification or show an unverified-app warning. Keep all four values private and set them for the local API process and in Netlify's site environment variables. Do not put credentials in the repository.
+
+The Netlify production form is still saved through Netlify Forms; if email delivery fails, the registration remains received and the confirmation message will ask the contestant to contact the organizers. Gmail has sending limits and may classify automated messages as spam.
 
 ## Deploy on Netlify
 
