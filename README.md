@@ -26,6 +26,15 @@ The standalone API listens on `http://127.0.0.1:3001` by default. Configure `POR
 
 The API limits request bodies, validates fields on the server, rejects duplicate team-lead email addresses, and stores the submitted team contacts, team information, idea, and submission time. The count endpoint does not expose registration details. Keep the generated database and export files private and backed up appropriately.
 
+## Registration confirmation emails
+
+After a successful registration, the team lead receives a confirmation email. Each additional team member receives a confirmation that includes the team name and team leader. Emails are sent through [Resend](https://resend.com/) and are sent only when both of these environment variables are configured:
+
+- `RESEND_API_KEY`: a Resend API key.
+- `REGISTRATION_EMAIL_FROM`: a sender address verified with Resend, for example `Hult Prize at BAIUST <registration@your-verified-domain>`.
+
+Set these variables for the local API process and in Netlify's site environment variables for production. The Netlify production form is still saved through Netlify Forms; if email delivery fails, the registration remains received and the confirmation message will ask the contestant to contact the organizers.
+
 ## Deploy on Netlify
 
 The production frontend submits registrations through Netlify Forms. The local development server uses the local API and SQLite database; local database and CSV exports are not synchronized to Netlify automatically.

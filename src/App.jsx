@@ -120,6 +120,21 @@ function App() {
           throw new Error('Registration failed. Please try again or contact the organizers.')
         }
         successMessage = 'Thanks! Your registration has been received.'
+
+        try {
+          const emailResponse = await fetch('/.netlify/functions/send-registration-emails', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(form),
+          })
+          if (!emailResponse.ok) {
+            successMessage += ' Confirmation emails could not be sent. Please contact the organizers.'
+          } else {
+            successMessage += ' Confirmation emails have been sent to your team.'
+          }
+        } catch {
+          successMessage += ' Confirmation emails could not be sent. Please contact the organizers.'
+        }
       } else {
         const response = await fetch('/api/registrations', {
           method: 'POST',
@@ -134,6 +149,7 @@ function App() {
         successMessage = result.warning
           ? `${result.warning} Your registration reference is ${result.registrationId}.`
           : `You're on the list! Your registration reference is ${result.registrationId}.`
+        if (result.emailWarning) successMessage += ` ${result.emailWarning}`
       }
 
       setSubmission({

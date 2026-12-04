@@ -10,6 +10,7 @@ import { createApiHandler } from './api.js'
 async function startTestApi(t, {
   legacyRegistrations,
   databaseRegistrations = [],
+  sendEmails = async () => ({ sent: true }),
 } = {}) {
   const directory = await mkdtemp(path.join(os.tmpdir(), 'hult-prize-api-'))
   const databasePath = path.join(directory, 'registrations.sqlite')
@@ -54,7 +55,7 @@ async function startTestApi(t, {
     }
     database.close()
   }
-  const handler = createApiHandler({ databasePath })
+  const handler = createApiHandler({ databasePath, sendEmails })
   const server = createServer((request, response) => {
     handler(request, response, () => {
       response.statusCode = 404
@@ -173,6 +174,18 @@ test('rejects registrations missing a required team member contact', async (t) =
   assert.equal(response.status, 400)
   assert.match((await response.json()).error, /every other team member/)
   assert.equal((await fetch(`${url}/api/registrations/count`).then((result) => result.json())).count, 0)
+})
+
+test('keeps a registration when confirmation email delivery is not configured', async (t) => {
+  const { url } = await startTestApi(t, {
+    sendEmails: async () => ({ sent: false }),
+  })
+  const response = await submit(url)
+  const result = await response.json()
+
+  assert.equal(response.status, 201)
+  assert.match(result.emailWarning, /email delivery is not configured/)
+  assert.deepEqual(await (await fetch(`${url}/api/registrations/count`)).json(), { count: 1 })
 })
 
 test('rejects request bodies above the configured limit', async (t) => {
